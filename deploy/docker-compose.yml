@@ -1,0 +1,77 @@
+name: fufu-standalone
+
+services:
+  api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    image: fufu-standalone-api:local
+    restart: unless-stopped
+    environment:
+      FUFU_BIND_HOST: "0.0.0.0"
+      FUFU_BIND_PORT: "8080"
+      FUFU_DATA_DIR: /app/data
+      FUFU_PUBLIC_BASE_URL: "https://${FUFU_DOMAIN:?Set FUFU_DOMAIN in deploy/.env}"
+    expose:
+      - "8080"
+    volumes:
+      # Read-only: the minimal server has no admin/write path.
+      - type: bind
+        source: ./data
+        target: /app/data
+        read_only: true
+    mem_limit: 128m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      # Public HTTPS only. Port 80 is deliberately not published; ACME uses
+      # the TLS-ALPN challenge on 443/tcp. UDP is for optional HTTP/3.
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      FUFU_DOMAIN: "${FUFU_DOMAIN:?Set FUFU_DOMAIN in deploy/.env}"
+    volumes:
+      - type: bind
+        source: ./Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+      # Optional same-origin downloads for relative download_url values such
+      # as /downloads/FufuLauncher.zip (file_server in Caddyfile).
+      - type: bind
+        source: ./data/public/downloads
+        target: /srv/downloads
+        read_only: true
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+
+networks:
+  backend:
+    driver: bridge
+
+volumes:
+  caddy_data:
+  caddy_config:

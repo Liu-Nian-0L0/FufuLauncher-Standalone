@@ -1,0 +1,221 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <Import Project="..\Version.props" />
+    <PropertyGroup>
+        <FufuWinUI>true</FufuWinUI>
+    </PropertyGroup>
+    <Import Project="..\FufuLauncher.Shared\Shared.props" />
+    <!-- The test partial is absent from ordinary builds, including Release packages. -->
+    <ItemGroup Condition="'$(FufuUiSmoke)' == 'true'">
+        <Compile Include="..\..\scripts\tests\WinUiSmoke.cs" Link="Tests\WinUiSmoke.cs" />
+        <Compile Include="..\..\scripts\tests\WinUiShots.cs" Link="Tests\WinUiShots.cs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
+        <TargetPlatformMinVersion>10.0.17763.0</TargetPlatformMinVersion>
+        <ApplicationIcon>Assets/WindowIcon.ico</ApplicationIcon>
+        <ApplicationManifest>app.manifest</ApplicationManifest>
+        <Platforms>x86;x64;arm64</Platforms>
+        <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
+        <PublishProfile>Properties\PublishProfiles\win-$(Platform).pubxml</PublishProfile>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>preview</LangVersion>
+        <UseWinUI>true</UseWinUI>
+        <NoWarn>$(NoWarn);MVVMTK0045;MVVMTK0049</NoWarn>
+        <!-- Do not persist source-generator output: on deep Windows build paths
+             CommunityToolkit's generated filenames can exceed MAX_PATH (CS0016). -->
+        <EmitCompilerGeneratedFiles>false</EmitCompilerGeneratedFiles>
+
+        <EnableMsixTooling>true</EnableMsixTooling>
+        <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+        <StartupObject>FufuLauncher.Program</StartupObject>
+
+        <WindowsPackageType>None</WindowsPackageType>
+
+        <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+
+        <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+
+        <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+
+        <PublishSingleFile>true</PublishSingleFile>
+
+        <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+
+        <PublishReadyToRun>true</PublishReadyToRun>
+
+        <Authors>Dev. CodeCubist, FufuLauncher Development Team</Authors>
+        <Company>FufuLauncher · 独立维护版</Company>
+        <Product>芙芙启动器 · 公开版</Product>
+        <AssemblyTitle>芙芙启动器 · 公开版（独立维护）</AssemblyTitle>
+        <Copyright>Copyright © FufuLauncher Development Team · Original MIT copyright (c) 2025 Dev. CodeCubist</Copyright>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Remove="Update.json" />
+        <None Remove="Update.json" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Keep operator-editable config and offline agreement fallbacks next
+             to the single-file executable; embedded content is not discoverable
+             through AppContext.BaseDirectory in a published build. -->
+        <Content Include="standalone.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true"/>
+        <Content Include="Assets\Agreement\**\*" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Manifest Include="$(ApplicationManifest)"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="AsyncKeyedLock" Version="8.1.3" />
+        <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2"/>
+        <PackageReference Include="Google.Protobuf" Version="3.35.1"/>
+        <PackageReference Include="H.NotifyIcon.WinUI" Version="2.2.0"/>
+        <PackageReference Include="HtmlAgilityPack" Version="1.12.4"/>
+        <PackageReference Include="Markdig" Version="1.3.2"/>
+        <PackageReference Include="Markdown.ColorCode" Version="3.0.1"/>
+        <PackageReference Include="InputSimulatorPlus" Version="1.0.7"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.28"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.28">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.2.4"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="8.0.0"/>
+        <PackageReference Include="Microsoft.Extensions.Hosting" Version="8.0.1"/>
+        <PackageReference Include="Microsoft.Graphics.Win2D" Version="1.4.0"/>
+        <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4078.44"/>
+        <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.2.0"/>
+        <PackageReference Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.0.1"/>
+        <PackageReference Include="PuppeteerSharp" Version="25.3.1"/>
+        <PackageReference Include="QRCoder" Version="1.8.0"/>
+        <PackageReference Include="QuestPDF" Version="2026.7.1"/>
+        <PackageReference Include="SharpCompress" Version="0.50.5"/>
+        <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12"/>
+        <PackageReference Include="System.Diagnostics.EventLog" Version="8.0.2"/>
+        <PackageReference Include="System.Diagnostics.PerformanceCounter" Version="8.0.1"/>
+        <PackageReference Include="System.Drawing.Common" Version="9.0.17"/>
+        <PackageReference Include="System.IO.Hashing" Version="9.0.11"/>
+        <PackageReference Include="System.Management" Version="8.0.0"/>
+        <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0"/>
+        <PackageReference Include="WinUIEx" Version="2.9.1"/>
+        <PackageReference Include="YamlDotNet" Version="18.1.0"/>
+        <PackageReference Include="ZstdSharp.Port" Version="0.8.8"/>
+        <PackageReference Include="ZXing.Net" Version="0.16.11"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="Strings\en-US\Resources.resw"/>
+        <Content Include="Strings\zh-CN\Resources.resw"/>
+        <Content Include="Strings\fr-FR\Resources.resw"/>
+        <Content Include="Strings\de-DE\Resources.resw"/>
+        <Content Include="Strings\ru-RU\Resources.resw"/>
+        <Content Include="Strings\ja-JP\Resources.resw"/>
+        <Content Include="Strings\es-ES\Resources.resw"/>
+        <Content Include="Strings\zh-TW\Resources.resw"/>
+        <Content Include="Strings\ko-KR\Resources.resw"/>
+        <Content Include="Strings\it-IT\Resources.resw"/>
+        <Content Include="Strings\id-ID\Resources.resw"/>
+        <Content Include="Strings\pt-BR\Resources.resw"/>
+        <Content Include="Strings\es-MX\Resources.resw"/>
+        <Content Include="Strings\hi-IN\Resources.resw"/>
+        <Content Include="Strings\vi-VN\Resources.resw"/>
+        <Content Include="Assets\Localization\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Newtonsoft.Json" Version="13.0.3"/>
+        <PackageReference Include="protobuf-net" Version="3.2.56"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Update="appsettings.json">
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+        </None>
+        <None Update="Licenses\TeyvatGuide.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Content Include="Assets\Flags\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+        <Content Include="Assets\Web\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+        <Content Include="Assets\mirrors.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+        <Content Include="Assets\CycleChallenge\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+        <Content Include="Assets\ImageSources\*.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+        <Content Update="Assets\ItemRarity\**\*.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+        <Content Update="Assets\SnapHutao.png">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+            <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        </Content>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Compile Remove="Models\Game\GameConfig.cs"/>
+        <Compile Update="Views\Windows\BrowserConfig.cs">
+            <DependentUpon>BrowserWindow.xaml</DependentUpon>
+        </Compile>
+    </ItemGroup>
+
+    <ItemGroup>
+        <Folder Include="Constants\MiHoYo\"/>
+        <Folder Include="Services\MiHoYo\Fingerprint\"/>
+        <Folder Include="Services\UID\"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Assets\bg.png" LogicalName="FufuLauncher.Assets.bg.png"/>
+    </ItemGroup>
+
+    <Target Name="GenerateVersionedContent" BeforeTargets="AssignTargetPaths">
+        <ItemGroup>
+            <_VersionedFile Include="Update.json" />
+        </ItemGroup>
+        <WriteLinesToFile File="$(IntermediateOutputPath)Versioned\%(_VersionedFile.Identity)"
+                          Lines="$([System.IO.File]::ReadAllText('%(_VersionedFile.FullPath)').Replace('@LauncherVersion@', '$(Version)').TrimEnd())"
+                          Encoding="UTF-8" Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <Content Include="$(IntermediateOutputPath)Versioned\%(_VersionedFile.Identity)"
+                     Link="%(_VersionedFile.Identity)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+            <FileWrites Include="$(IntermediateOutputPath)Versioned\%(_VersionedFile.Identity)" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="RemoveUnwantedRuntimesFolders" AfterTargets="Build;Publish" Condition="Exists('$(OutDir)runtimes')">
+        <ItemGroup>
+            <AllRuntimeDirs Include="$([System.IO.Directory]::GetDirectories('$(OutDir)runtimes'))"/>
+            <WinRuntimeDirs Include="$([System.IO.Directory]::GetDirectories('$(OutDir)runtimes', 'win*'))"/>
+            <RuntimeDirsToDelete Include="@(AllRuntimeDirs)" Exclude="@(WinRuntimeDirs)"/>
+        </ItemGroup>
+
+        <RemoveDir Directories="@(RuntimeDirsToDelete)"/>
+        <Message Text="已清理runtimes文件夹" Importance="high"/>
+    </Target>
+
+</Project>

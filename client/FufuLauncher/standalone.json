@@ -1,0 +1,12 @@
+{
+  "ServerBaseUrl": "http://127.0.0.1:8765",
+  "HttpTimeoutSeconds": 8,
+  "Announcements": false,
+  "HelpDocs": false,
+  "UpdateFeed": false,
+  "CloudSync": false,
+  "Telemetry": false,
+  "DeveloperPortal": false,
+  "OnlineBackgrounds": false,
+  "CommunityForum": false
+}

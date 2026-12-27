@@ -1,0 +1,29 @@
+<Project>
+  <!-- Shared source allowlist. The public project never references the personal project. -->
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)StandaloneEndpoint.cs" Link="Shared\StandaloneEndpoint.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GamePlayTimeStore.cs" Link="Shared\GamePlayTimeStore.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GamePlayTimeStore.Segments.cs" Link="Shared\GamePlayTimeStore.Segments.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GamePlayTimeStore.Migration.cs" Link="Shared\GamePlayTimeStore.Migration.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GamePlayTimeMonitor.cs" Link="Shared\GamePlayTimeMonitor.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GamePlayTimeStats.cs" Link="Shared\GamePlayTimeStats.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\GameProcessHelper.cs" Link="Shared\GameProcessHelper.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\DebugLog.cs" Link="Shared\DebugLog.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\ProfileStartup.cs" Link="Shared\ProfileStartup.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)Core\PlayTimeData.cs" Link="Shared\PlayTimeData.cs" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(FufuWinUI)'=='true'">
+    <Compile Include="$(MSBuildThisFileDirectory)UI\BoolToVisibilityConverter.cs" Link="Shared\BoolToVisibilityConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\EmptyCountToVisibilityConverter.cs" Link="Shared\EmptyCountToVisibilityConverter.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\Loc.cs" Link="Shared\Loc.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\PlayTimeController.cs" Link="Shared\PlayTimeController.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\UnavailableNotice.cs" Link="Shared\UnavailableNotice.cs" />
+    <Compile Include="$(MSBuildThisFileDirectory)UI\PlayTimeCard.xaml.cs" Link="Shared\PlayTimeCard.xaml.cs" />
+    <Page Include="$(MSBuildThisFileDirectory)UI\PlayTimeCard.xaml" Link="Shared\PlayTimeCard.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+  </ItemGroup>
+  <ItemGroup Condition="'$(FufuWinUI)'=='true' And '$(FufuUiSmoke)'=='true'">
+    <Compile Include="$(MSBuildThisFileDirectory)UI\TimeCardProbe.cs" Link="Tests\TimeCardProbe.cs" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,161 @@
+<UserControl
+    x:Class="FufuLauncher.Views.PlayTimeCard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:helpers="using:FufuLauncher.Helpers"
+    xmlns:converters="using:FufuLauncher.Converters"
+    xmlns:models="using:FufuLauncher.Models">
+    <UserControl.Resources>
+        <helpers:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+        <converters:EmptyCountToVisibilityConverter x:Key="EmptyCountToVisibilityConverter" />
+    </UserControl.Resources>
+    <Grid RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <StackPanel Spacing="6">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Orientation="Horizontal" Spacing="8">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}"
+                               VerticalAlignment="Center" Text="{helpers:Loc Key=Account_PlayTime}" />
+                    <Border Padding="7,2" Background="{ThemeResource SystemFillColorSuccessBrush}" CornerRadius="10"
+                            Visibility="{x:Bind Controller.IsGameRunning, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock FontSize="11" FontWeight="SemiBold" Foreground="White"
+                                   Text="{helpers:Loc Key=Account_InGame}" />
+                    </Border>
+                </StackPanel>
+                <ComboBox x:Name="PlayTimeFilter" Grid.Column="1" SelectedIndex="0" MinWidth="112"
+                          AutomationProperties.Name="{helpers:Loc Key=PlayTime_Range}">
+                    <ComboBoxItem Content="{helpers:Loc Key=PlayTime_All}" />
+                    <ComboBoxItem Content="{helpers:Loc Key=PlayTime_Week}" />
+                    <ComboBoxItem Content="{helpers:Loc Key=PlayTime_Month}" />
+                    <ComboBoxItem Content="{helpers:Loc Key=PlayTime_Custom}" />
+                </ComboBox>
+            </Grid>
+            <TextBlock x:Name="PlayTimeSince" FontSize="12" TextWrapping="Wrap"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Text="{x:Bind Controller.PlayTimeStats.FirstRecordText, Mode=OneWay}" />
+            <TextBlock TextWrapping="Wrap" FontSize="12"
+                       Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                       Text="{x:Bind Controller.PlayTimeWarning, Mode=OneWay}"
+                       Visibility="{x:Bind Controller.HasPlayTimeWarning, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </StackPanel>
+        <StackPanel x:Name="PlayTimeDates" Grid.Row="1" Spacing="6" Visibility="Collapsed">
+            <Grid ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <CalendarDatePicker x:Name="PlayTimeFrom" MinWidth="0" HorizontalAlignment="Stretch"
+                                    Header="{helpers:Loc Key=PlayTime_From}" />
+                <CalendarDatePicker x:Name="PlayTimeTo" Grid.Column="1" MinWidth="0" HorizontalAlignment="Stretch"
+                                    Header="{helpers:Loc Key=PlayTime_To}" />
+            </Grid>
+            <TextBlock x:Name="PlayTimeDateError" Visibility="Collapsed" TextWrapping="Wrap"
+                       Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                       Text="{helpers:Loc Key=PlayTime_InvalidDates}" />
+        </StackPanel>
+        <Grid x:Name="PlayTimeSummary" Grid.Row="2" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Border
+                Grid.Column="0"
+                Padding="12"
+                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                CornerRadius="8">
+                <StackPanel Spacing="4">
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{helpers:Loc Key=Account_TotalTime}" />
+                    <TextBlock
+                        FontSize="23"
+                        FontWeight="SemiBold"
+                        Foreground="{ThemeResource AccentFillColorDefaultBrush}"
+                        x:Name="PlayTimeTotal"
+                        Text="{x:Bind Controller.PlayTimeStats.TotalHoursFormatted, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+            <Border
+                Grid.Column="1"
+                Padding="12"
+                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                CornerRadius="8">
+                <StackPanel Spacing="4">
+                    <TextBlock
+                        FontSize="12"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Text="{helpers:Loc Key=PlayTime_ActiveAverage}" />
+                    <TextBlock
+                        FontSize="23"
+                        FontWeight="SemiBold"
+                        x:Name="PlayTimeAverage"
+                        Text="{x:Bind Controller.PlayTimeStats.AverageHoursFormatted, Mode=OneWay}" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="PlayTimeHistory" Grid.Row="3" MinHeight="100" MaxHeight="336">
+            <ListView x:Name="PlayTimeList" SelectionMode="None"
+                      HorizontalContentAlignment="Stretch" IsItemClickEnabled="False"
+                      ItemsSource="{x:Bind Controller.PlayTimeStats.DailyRecords, Mode=OneWay}">
+                    <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+                <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:GamePlayTimeRecord">
+                            <Grid
+                                Margin="0,6"
+                                Padding="10,8"
+                                Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                CornerRadius="6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel
+                                    Grid.Column="0"
+                                    Orientation="Horizontal"
+                                    Spacing="12">
+                                    <TextBlock
+                                        Width="36"
+                                        FontSize="13"
+                                        FontWeight="SemiBold"
+                                        Text="{x:Bind DayOfWeek}" />
+                                    <TextBlock
+                                        FontSize="13"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Text="{x:Bind DisplayDate}" />
+                                </StackPanel>
+                                <TextBlock
+                                    Grid.Column="1"
+                                    FontSize="13"
+                                    FontWeight="SemiBold"
+                                    Text="{x:Bind DisplayTime}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                FontSize="14"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Text="{helpers:Loc Key=PlayTime_Empty}"
+                Visibility="{x:Bind Controller.PlayTimeStats.DailyRecords.Count, Converter={StaticResource EmptyCountToVisibilityConverter}, Mode=OneWay}" />
+        </Grid>
+    </Grid>
+</UserControl>

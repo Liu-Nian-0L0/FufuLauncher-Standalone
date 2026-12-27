@@ -1,0 +1,24 @@
+# Minimal build context: only server/ (copied into the image) and deploy/
+# (Dockerfile) are needed. Never send client build output or repository data.
+.git
+.gitignore
+.dockerignore
+client/
+_extract/
+docs/
+scripts/
+artifacts/
+upstream-snapshot.zip
+deploy/.env
+deploy/.gitignore
+deploy/data/
+deploy/certs/
+deploy/docker-compose.yml
+deploy/Caddyfile
+deploy/.env.example
+deploy/README.md
+server/.venv/
+server/tests/
+**/__pycache__/
+**/*.py[cod]
+*.log

@@ -1,0 +1,42 @@
+# Caddy 2.8+. FUFU_DOMAIN comes from deploy/.env (via Compose).
+# Only port 443/tcp and 443/udp are published, so ACME must use TLS-ALPN-01.
+{
+	admin off
+}
+
+https://{$FUFU_DOMAIN} {
+	tls {
+		issuer acme {
+			disable_http_challenge
+		}
+	}
+
+	# Access logs go to stdout so `docker compose logs caddy` can show which
+	# routes the standalone client actually requests. Compose caps the Docker
+	# json-file log size for both services.
+	log {
+		output stdout
+		format json
+		level INFO
+	}
+
+	header {
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		Cache-Control "no-store"
+		Content-Security-Policy "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+		-Server
+	}
+
+	# Optional same-origin downloads. upload files to deploy/data/public/downloads/
+	# and configure site.json download_url as e.g. "/downloads/FufuLauncher.zip".
+	handle_path /downloads/* {
+		root * /srv/downloads
+		file_server
+	}
+
+	handle {
+		reverse_proxy api:8080
+	}
+}
